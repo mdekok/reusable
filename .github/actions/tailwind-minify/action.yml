@@ -1,26 +1,38 @@
 name: 'Tailwind minify'
-description: 'Generates minified css file based on Tailwind CSS'
+description: 'Generates a minified CSS file with the Tailwind CLI'
 
 inputs:
   npm-folder:
     required: true
-    description: 'NPM folder container package.json, tailwind.config.js, etc.'
-  script:
+    description: 'Folder containing package.json, tailwind.config.js and the input CSS file.'
+  input:
+    required: false
+    default: 'input.css'
+    description: 'Input CSS file with the @tailwind directives, relative to npm-folder.'
+  output:
     required: true
-    description: 'Name of script to run defined in packages.json'
-    
+    description: 'CSS file to generate, relative to npm-folder, e.g. ../wwwroot/css/client.css.'
+  config:
+    required: false
+    default: 'tailwind.config.js'
+    description: 'Tailwind config file, relative to npm-folder.'
+  tailwind-version:
+    required: false
+    default: '3'
+    description: 'Tailwind CSS version to install.'
+
 runs:
   using: 'composite'
   steps:
     - name: Node setup
       uses: actions/setup-node@v5
-          
-    - name: Install packages
+
+    - name: Install Tailwind CSS
       working-directory: ${{ inputs.npm-folder }}
       shell: bash
-      run: npm ci
-        
-    - name: Generate minimized tailwind.css file
+      run: npm install -D tailwindcss@${{ inputs.tailwind-version }}
+
+    - name: Generate minified CSS file
       working-directory: ${{ inputs.npm-folder }}
       shell: bash
-      run: npm run ${{ inputs.script }} # build-prod
+      run: npx tailwindcss --input "${{ inputs.input }}" --output "${{ inputs.output }}" --config "${{ inputs.config }}" --minify
